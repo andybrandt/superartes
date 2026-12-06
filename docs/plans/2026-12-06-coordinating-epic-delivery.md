@@ -15,7 +15,7 @@
 ## Read this first
 
 - Work on the branch you are on (`claude/project-thread-fwi29s` in the originating project thread). Do not create a worktree.
-- Only the controller commits, using `superartes:commit-message`.
+- Only the controller (do not confuse with coordinator) commits, using `superartes:commit-message`.
 - Core Superartes stays unchanged in behaviour: do not edit anything under `skills/`, `hooks/`, `agents/`, or the core manifests' versions. The only core files touched are `.claude-plugin/marketplace.json` (a new second entry), `.gitattributes`, `README.md`, `CLAUDE.md` and `CHANGELOG.md`.
 - No Codex, Cursor or OpenCode manifests for the new plugin. Projects exist only in Claude Code.
 - Never use an em dash in any text you write. Use " - ". The one em dash in this plan is inside an anchor that quotes existing `CLAUDE.md` text; leave that line as it is.
