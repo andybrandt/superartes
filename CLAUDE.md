@@ -26,6 +26,7 @@ docs/             # Design specs, implementation plans, and platform-specific RE
 .codex-plugin/    # Codex plugin manifest (plugin.json)
 .codex/           # Codex installation instructions
 .opencode/        # OpenCode plugin loader
+plugins/superartes-projects/  # Second plugin, Claude Code projects only: coordinator skill and hook, own version
 ```
 
 ## Key Architectural Concepts
@@ -52,6 +53,12 @@ cd tests/claude-code
 ./run-skill-tests.sh --verbose          # Show full Claude output
 ```
 
+### superartes-projects tests (deterministic, seconds):
+```bash
+bash tests/superartes-projects/test-hook.sh
+bash tests/superartes-projects/static-checks.sh
+```
+
 ### Skill triggering tests:
 ```bash
 cd tests/skill-triggering && ./run-all.sh
@@ -67,6 +74,8 @@ Version must be updated in all of these files when bumping (the Codex plugin val
 - `.cursor-plugin/plugin.json` — `version` field
 - `.codex-plugin/plugin.json` — `version` field
 - `CLAUDE.md` — version reference in Project Overview paragraph
+
+The `superartes-projects` plugin is versioned separately: bump `plugins/superartes-projects/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` `plugins[1].version` together (`tests/superartes-projects/static-checks.sh` checks they match). Core version bumps do not touch it.
 
 ## Development Guidelines
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## superartes-projects [0.1.0] - 2026-12-06
+
+### Added
+
+- **New plugin `superartes-projects`** for Claude Code projects, listed as a second entry in this marketplace. Its skill `coordinating-epic-delivery` makes the project coordinator act as Delivery Manager for an epic: shaping (in a shaping thread for decomposition), sequencing, one thread per PBI from a brief, an acceptance gate that reads your own acceptance in the thread, re-planning and close-out. A SessionStart hook in this plugin only points the coordinator at the skill and stays silent in threads and outside projects. Core Superartes is unchanged.
+
 ## [1.5.1] - 2026-10-16
 
 ### Changed
