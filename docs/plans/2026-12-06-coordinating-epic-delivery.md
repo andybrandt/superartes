@@ -470,7 +470,7 @@ The other PBIs of this epic are out of scope. If the work spills into them, reco
 1. Run the Superartes cycle with the user in this thread: brainstorming, spec, plan, execution, finishing.
 2. The PBI is done only when the user accepts it in this thread. Do not change the PBI's status in the tracker; the coordinator does that.
 3. You cannot start threads. If the user asks to continue in a fresh thread, reply with the paths of the accepted spec and plan, the branch and where to resume, and stop.
-4. When the user accepts or abandons the PBI, fill in the report below, post it as a comment on the PBI, and end with it as your final reply.
+4. When the user accepts or abandons the PBI, fill in the report below, post it as a comment on the PBI (it starts with the "Executor report" heading), and end with it as your final reply.
 
 ## Report
 

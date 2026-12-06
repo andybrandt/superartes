@@ -13,6 +13,15 @@
       "author": {
         "name": "Andy Brandt"
       }
+    },
+    {
+      "name": "superartes-projects",
+      "description": "Superartes for Claude Code projects: the project coordinator acts as Delivery Manager for an epic, delivering one PBI per thread",
+      "version": "0.1.0",
+      "source": "./plugins/superartes-projects",
+      "author": {
+        "name": "Andy Brandt"
+      }
     }
   ]
 }
