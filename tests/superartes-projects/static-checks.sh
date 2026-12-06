@@ -36,9 +36,9 @@ check "SKILL.md exists" test -f "$SKILL/SKILL.md"
 check "name matches directory" grep -qx "name: coordinating-epic-delivery" "$SKILL/SKILL.md"
 check "description starts with Use when" grep -q "^description: Use when" "$SKILL/SKILL.md"
 check "description names the coordinator role" grep -q "^description: .*coordinator of a Claude Code project" "$SKILL/SKILL.md"
-check "SKILL.md under 600 words" test "$(wc -w < "$SKILL/SKILL.md")" -lt 600
+check "SKILL.md under 750 words" test "$(wc -w < "$SKILL/SKILL.md")" -lt 750
 check "SKILL.md names the plan heading" grep -q "Delivery Manager plan" "$SKILL/SKILL.md"
-for f in brief-template.md report-template.md shaping-brief.md; do
+for f in brief-template.md report-template.md shaping-brief.md housekeeping-brief.md; do
     check "SKILL.md points at $f" grep -q "\`$f\`" "$SKILL/SKILL.md"
     check "$f exists" test -f "$SKILL/$f"
 done

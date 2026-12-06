@@ -795,6 +795,10 @@ git commit   # message via superartes:commit-message
 
 Not executed by an agent. After the pull request is open, the user runs the trial checklist in `tests/superartes-projects/README.md` against the branch (enable the plugin from the branch or after merge, whichever claude.ai allows) and reports findings for a 0.1.x follow-up.
 
+## Execution note (2026-12-06)
+
+Task 4's review found 20 gaps (5 high, 6 medium, 9 low). All were applied: resume and follow-on rules, the housekeeping thread with its own `housekeeping-brief.md`, a "continue" branch option in the brief replacing "wait until merged", explicit acceptance questions, tracker fallbacks, and close-out fixes. `SKILL.md` grew to about 680 words, so its limit was raised from 600 to 750 in the spec and the static checks. The spec's four internal contradictions were fixed too.
+
 ## Out of scope for this plan
 
 - The full `managing-epic-delivery` skill and its manual handover mode.

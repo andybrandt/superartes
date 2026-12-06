@@ -35,8 +35,7 @@ Checked on 2026-12-05 in a private project:
 
 | Alternative | Why rejected |
 |---|---|
-| Shaping the epic in a dedicated "shaping" thread | Proposed first, when the coordinator was believed to have no connectors. Once it was shown to reach Asana and the web, a thread only adds a hop. The user also wants to decompose epics in conversation with the coordinator. |
-| A housekeeping thread doing all tracker work by default | Same reason. It stays as the fallback (see Roles). |
+| A housekeeping thread doing all tracker work by default | The coordinator was shown to reach Asana, so a thread only adds a hop. It stays as the fallback (see Roles). |
 | Changing `using-superartes` or the core session-start hook to detect a coordinator | Breaks the constraint that core Superartes is unchanged. |
 | A plugin hook that trusts an environment variable to mean "coordinator" | Every projects variable checked is set in threads too. A hook that misfired in a thread would push it into the coordinator role, which is worse than no hook. |
 | Decomposition conversations always in the project chat | The coordinator works from recent messages, recent threads and memory rather than its full history, so a long shaping conversation is what it would lose, and it inflates the coordinator's token use. |
@@ -111,7 +110,7 @@ These sections match the full design's report minus its file-mode fields (`Answe
 
 ## Selecting the skill in the coordinator
 
-Three layers, so no single one has to be perfect:
+Four layers, so no single one has to be perfect:
 
 1. The description names the role: "Use when you are the coordinator of a Claude Code project (the project conversation that starts threads) and the user wants an epic shaped, decomposed, sequenced or delivered". Threads see the same skill list, so it must not fire on ordinary epic-related work in a thread.
 2. A line the user adds to the project instructions, shown in the README: "For epic work in this project, the coordinator loads `superartes-projects:coordinating-epic-delivery`."
@@ -121,7 +120,7 @@ Three layers, so no single one has to be perfect:
 ## Packaging
 
 - `plugins/superartes-projects/.claude-plugin/plugin.json`: name `superartes-projects`, version `0.1.0`, own versioning independent of core Superartes.
-- `plugins/superartes-projects/skills/coordinating-epic-delivery/` with `SKILL.md`, `brief-template.md`, `report-template.md`.
+- `plugins/superartes-projects/skills/coordinating-epic-delivery/` with `SKILL.md`, `brief-template.md`, `report-template.md`, `shaping-brief.md` and `housekeeping-brief.md`, plus `hooks/` with the SessionStart hook.
 - A second entry in `.claude-plugin/marketplace.json` with `"source": "./plugins/superartes-projects"`. The core entry stays first, so the Codex validator (which checks `plugins[0]`) is unaffected.
 - The core plugin's `source` is `./`, but Claude Code discovers its skills only in the root `skills/`, so the new skill is not picked up by the core plugin.
 - `CLAUDE.md`: the second plugin, its separate version file, and its tests. `README.md`: a short "Superartes Projects" section on enabling both plugins for a project and adding the instructions line. `CHANGELOG.md`: an entry.
@@ -129,13 +128,13 @@ Three layers, so no single one has to be perfect:
 
 ## Writing the prose
 
-Same rules as the full design: imperative numbered steps, no emphasis on conditional rules, never forbid a recovery move without a safe alternative (the fallback threads are that alternative for missing tools). `SKILL.md` stays under 600 words. It loads only in a coordinator doing epic work, and its steps are needed at every start, so a supporting file would save nothing.
+Same rules as the full design: imperative numbered steps, no emphasis on conditional rules, never forbid a recovery move without a safe alternative (the fallback threads are that alternative for missing tools). `SKILL.md` stays under 750 words (raised from 600 after the execute-the-prose review added resume, handover and abandonment details that a coordinator needs at every start). It loads only in a coordinator doing epic work, and its steps are needed at every start, so a supporting file would save nothing.
 
 ## Testing
 
 Prose cannot be exercised headlessly here: `claude -p` cannot be a project coordinator. Testing therefore is:
 
-1. **Static checks** (`tests/superartes-projects/static-checks.sh`): the plugin manifest parses and is named `superartes-projects`; the marketplace has a second entry whose source exists and whose version matches the plugin manifest; the skill's `name` matches its directory and its description starts with "Use when"; `SKILL.md` is under 600 words; the hook script exits silently with no output when `CLAUDE_CODE_PROJECTS_SESSION` is unset, and when a `.git` directory exists under the working directory, and prints the coordinator lines otherwise; the protocol headings ("Delivery Manager plan", "Executor report") appear where they must; and the report template's section headings match `skills/managing-epic-delivery/report-template.md` minus the file-mode fields. While that full skill does not exist, the last check prints that it was skipped and passes.
+1. **Static checks** (`tests/superartes-projects/static-checks.sh`): the plugin manifest parses and is named `superartes-projects`; the marketplace has a second entry whose source exists and whose version matches the plugin manifest; the skill's `name` matches its directory and its description starts with "Use when"; `SKILL.md` is under 750 words; the hook script exits silently with no output when `CLAUDE_CODE_PROJECTS_SESSION` is unset, and when a `.git` directory exists under the working directory, and prints the coordinator lines otherwise; the protocol headings ("Delivery Manager plan", "Executor report") appear where they must; and the report template's section headings match `skills/managing-epic-delivery/report-template.md` minus the file-mode fields. While that full skill does not exist, the last check prints that it was skipped and passes.
 2. **Existing checks still pass:** `python3 tests/codex-plugin/validate-codex-plugin.py` (unchanged core manifests).
 3. **Execute-the-prose review:** a fresh agent plays the coordinator against a toy epic (one thin epic for decompose, one with PBIs for intake), walking setup, a resume, a dispatch, a report without acceptance, an abandoned PBI and close-out, and reports where the instructions stop making sense.
 4. **Trial by the user** in a throwaway project with both plugins enabled and a toy Asana epic. Watch: whether the hook output reaches the coordinator and not the threads; whether the coordinator loads the skill without being named; whether it sends decomposition to a shaping thread; whether it stays out of brainstorming and code; whether its own short shaping (intake gaps, re-plans) is good enough at its default effort; whether threads follow the brief's branch base and report format; and whether the acceptance check reads the thread.
