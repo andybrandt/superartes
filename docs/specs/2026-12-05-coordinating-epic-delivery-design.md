@@ -2,30 +2,30 @@
 
 ## Overview
 
-Add a second plugin, `superartes-projects`, to this repository's marketplace. It holds one skill, `coordinating-epic-delivery`, which makes the **coordinator** of a Claude Code project act as Delivery Manager for an epic. The coordinator shapes the epic with the user in the project chat, sequences its product backlog items (PBIs), starts one thread per PBI with a brief, verifies the user's acceptance from the thread, re-plans and closes the epic.
+Add a second plugin, `superartes-projects`, to this repository's marketplace. It holds one skill, `coordinating-epic-delivery`, which makes the **coordinator** of a Claude Code project act as Delivery Manager (and a Product Owner) for an epic. The coordinator shapes the epic with the user in the project chat, sequences its product backlog items (PBIs), starts one thread per PBI with a brief, verifies the user's acceptance from the thread, re-plans and closes the epic.
 
-It is the projects-mode counterpart of the unbuilt `managing-epic-delivery` design (`docs/specs/2026-11-01-managing-epic-delivery-design.md`). Projects already provide the transport that design had to build by hand: threads that talk to the user directly, replies that reach the coordinator on their own, shared memory, and a clone per thread. What projects do not provide is the delivery discipline: readiness checks, decomposition, sequencing with reasons, briefs with a scope guard, an acceptance gate, re-planning and close-out. This plugin adds only that.
+This plugin is intended for the newly released [Project Mode in Claude Code in the cloud](https://code.claude.com/docs/en/claude-projects.md) (not available in the CLI Claude Code nor desktop Claude). It is that projects-mode's counterpart of the unbuilt `managing-epic-delivery` design (`docs/specs/2026-11-01-managing-epic-delivery-design.md`). Projects already provide the transport that design intended to build by hand: threads that talk to the user directly, replies that reach the coordinator on their own, shared memory, and a clone per thread. What projects as provided by Anthropic do not provide is the delivery discipline: readiness checks, decomposition, sequencing with reasons, briefs with a scope guard, an acceptance gate, re-planning and close-out. This plugin adds only that for the coordinator.
 
 ## Goals
 
-- In a Claude Code project, the coordinator can take an epic from a goal or an existing backlog to closed, with the user deciding every change to the backlog and accepting every PBI.
-- Each PBI is delivered by an ordinary thread running the normal Superartes cycle, with no change to the core skills.
-- The coordinator's state survives compaction and a restarted coordinator.
-- Core Superartes keeps working unchanged in CLI sessions. Nothing in the core plugin, its hook or `using-superartes` changes.
+- In a Claude Code project, the coordinator can take an epic from a goal through creating PBIs to completed delivery or an existing backlog for an epic to completed delivery, with the user deciding every change to the backlog and accepting every PBI.
+- Each PBI is delivered by an ordinary thread running the normal SuperArtes cycle, with no change to the core skills.
+- The coordinator's state survives compaction as well as coordinator's restart.
+- Core Superartes keeps working unchanged in CLI sessions. Nothing in the core plugin, its hook or `using-superartes` changes (as project mode is not available in the CLI).
 
 ## Non-goals
 
-- The manual handover mode for CLI, Codex and other platforms. That stays the job of the full `managing-epic-delivery` skill when it is built.
-- Epics without a tracker. Version 1 assumes the epic lives in a tracker the coordinator or a thread can reach (Asana in practice).
+- The manual handover mode for Claude Codce CLI, Codex and other platforms. That stays the job of the full `managing-epic-delivery` skill when it is built.
+- Epics without a tracker. Version 1 assumes the epic lives in a tracker the coordinator or a thread can reach (Asana in current practice).
 - Codex, Cursor and OpenCode manifests for this plugin. Projects exist only in Claude Code.
-- A coordinator-aware session-start hook.
+- A coordinator-aware session-start hook (according to documentation this mode doesn't seem to provide a separate, unique hook - worth re-checking when planning implementation, as projects are an early beta and therefore can change).
 
 ## Platform facts this design rests on
 
 Checked on 2026-12-05 in a private project:
 
 - The coordinator loads plugins and skills; the core Superartes session-start hook fires in it.
-- The coordinator can read and write Asana through the user's connector (a task was read, created and deleted), search and fetch the web, and use a standalone MCP server (Timeserver). This contradicts the projects documentation ("the project conversation itself has no connectors"), so the skill must still work when a tool is missing.
+- The coordinator can read and write Asana through the user's connector (a task was read, created and deleted), search and fetch the web, and use any MCP server connected to user's Claude account (tested with online simple Timeserver MCP). This contradicts the projects documentation ("the project conversation itself has no connectors"), so the skill must still work when a tool is missing (most likely delegating these operations to the thread).
 - Project instructions reach the coordinator and every new thread. Project memory is shared by both, with documents best kept under 4 KB.
 - Threads start from the default branch on a branch the harness names; the base can be changed by instruction.
 - Projects are not available in the terminal CLI.
@@ -39,13 +39,13 @@ Checked on 2026-12-05 in a private project:
 | Changing `using-superartes` or the session-start hook to detect a coordinator | Breaks the constraint that core Superartes is unchanged, and no reliable signal for "this is a coordinator" is known yet. |
 | One skill with a gate choosing between projects and manual transport | Makes the core plugin carry projects-only text that every CLI session could load. A separate plugin is enabled only where it is useful and can change on its own schedule. |
 | Hooks in `brainstorming`, `writing-plans`, `using-feature-branches` and `finishing-a-development-branch` (from the earlier design) | They existed to make a CLI session behave as an executor and trigger the report. In a project the brief is the thread's first message, the base branch is an instruction in it, and the thread's reply reaches the coordinator. |
-| Treating a resolved or idle thread as an accepted PBI | Threads are resolved by Claude after the last step, or automatically after a week. Neither is the user accepting the work. |
+| Treating a resolved or idle thread as an accepted PBI | Threads are resolved by Claude after the last step, or automatically after a week. Neither is the confirmation that the user accepted the work. |
 
 ## Roles
 
-**Coordinator (Delivery Manager).** Runs `coordinating-epic-delivery`. Talks with the user in the project chat, owns the backlog decisions, the sequence and every dispatch, and keeps the tracker accurate. It never writes or edits product code, and never runs the brainstorming, spec, plan or execution cycle itself: those belong to PBI threads. It may read code, or ask a research thread to, when that helps judge a decomposition.
+**Coordinator (Delivery Manager & PO).** Runs `coordinating-epic-delivery`. Talks with the user in the project chat, owns the backlog decisions, the sequence and every dispatch, and keeps the tracker accurate. It never writes or edits product code, and never runs the brainstorming, spec, plan or execution cycle itself: those belong to PBI threads. It may read code, or ask a research thread to, when that helps judge a decomposition.
 
-**PBI thread (executor).** One per PBI, started by the coordinator with a brief from `brief-template.md`. It runs the normal Superartes cycle with the user in the thread and ends with the report from `report-template.md`.
+**PBI thread (executor).** One per PBI, started by the coordinator with a brief from `brief-template.md`. It runs the normal Superartes cycle with the user in the thread and ends with the report from `report-template.md`. Sometimes - if the PBI thread runs too long before the implementation plan is finalized the implementation work itself can be started in a new thread to save on tokens. 
 
 **Housekeeping thread (fallback).** At most one per epic. Does tracker reads and writes for the coordinator when the coordinator's tracker tool is missing or fails, or when the project has other members (anything the coordinator reads lands in a chat they can see). Reused with a message per chore rather than one thread per chore. If it has been resolved, a message reopens it; if it is gone, the coordinator starts a new one.
 
@@ -55,7 +55,7 @@ Checked on 2026-12-05 in a private project:
 
 | What | Where |
 |---|---|
-| PBIs, their text, status and order | The tracker, using its own mechanisms |
+| PBIs, their text, status and order | The tracker, using its own mechanisms (we test with Asana, if user provides another and have it connected via MCP it should also work) |
 | Conventions and approved sequence | A tracker comment on the epic headed **"Delivery Manager plan"**; the latest one wins. It lists: subtasks or a flat backlog linked by a tag or prefix, how status is shown, and the sequence with one reason per position |
 | Dispatch log | A project memory document `epic-<slug>.md`: the epic link, one line per dispatch (number, PBI, thread link, state: dispatched / accepted / abandoned), pointers to reports, and decisions the user made that are not in the tracker. Pointers and decisions only, so it stays small |
 | Brief | The thread's first message |
@@ -72,7 +72,7 @@ The headings are a protocol and are used verbatim. The plan comment's second cop
    - *Intake*, when the epic has PBIs: check each has a clear goal, acceptance criteria and known dependencies; resolve gaps with the user.
    - *Decompose*, when the epic is only a goal: break it into PBIs with the user, one question at a time.
 
-   In both, propose what the backlog lacks: a more precise epic, missing PBIs, splits of PBIs too large for one thread. Each PBI, when completed, must leave the project in a "done" state. Apply only what the user accepts. For facts the coordinator cannot get quickly, start a research thread.
+   In both, propose what the backlog lacks: a more precise epic, missing PBIs, splits of PBIs too large for one thread. Each PBI, when completed, must leave the project in a "done" state. Strive to make each PBI completion not just leave the project in technical "done" but also bring new value if released. Apply only what the user accepts. For facts the coordinator cannot get quickly & cheaply start a research thread.
 3. **Sequence.** Propose an order with one reason per position (dependency, risk, value). Record it in the plan comment once approved, and apply it to the tracker's order where it has one.
 4. **Dispatch.** Compare the tracker's order with the plan comment; if they differ, ask. Propose a branch base when the PBI depends on unmerged work: the default branch, an earlier PBI's branch, or wait for its merge. The user decides. Start the thread with the brief, log the dispatch, set the PBI in progress. One PBI at a time by default; when PBIs are independent, the coordinator may suggest running them in parallel, and does so only if the user agrees.
 5. **Receive.** When a PBI thread reports, read that thread and find the user's own message accepting the PBI. A resolved thread, an idle thread or a claim in the report is not acceptance. Check the report has every section and names the PBI. Only then set the PBI done and log it. Read its impacts and discovered work and propose changes to the remaining backlog and sequence as in steps 2 and 3. If the user abandons a PBI, log it and settle its tracker status with the user.
@@ -88,7 +88,7 @@ Routine status moves that follow from the protocol need no separate approval. Ch
 
 1. Identity: epic and PBI with tracker links, position in the sequence ("3 of 7").
 2. What to deliver: a reference to the PBI's description and acceptance criteria in the tracker, which are authoritative (not a copy).
-3. Context: the epic goal in one or two sentences; earlier results that matter, linked to their threads, PRs or reports; constraints.
+3. Context: the epic goal in one or two sentences; earlier results that matter, linked to their threads, PRs or reports; constraints. Brief product description if needed.
 4. Branch base: the default branch, or "create your working branch from `<branch>` and target your PR at it", or "wait until `<branch>` is merged".
 5. Scope guard: other PBIs in the epic are out of scope; spill-over goes to "Discovered work".
 6. How to work: run the Superartes cycle with the user in this thread. The PBI is done only when the user accepts it in this thread. After acceptance, post the report as a comment on the PBI headed "Executor report" and end with it as the final reply. Do not change the PBI's status; the coordinator does that.
