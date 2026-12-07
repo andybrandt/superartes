@@ -119,7 +119,7 @@ Four layers, so no single one has to be perfect:
 
 ## Packaging
 
-- `plugins/superartes-projects/.claude-plugin/plugin.json`: name `superartes-projects`, version `0.1.0`, own versioning independent of core Superartes.
+- No `plugin.json` of its own: the marketplace entry is the manifest (name `superartes-projects`, own version independent of core Superartes). In 0.1.0 a nested `plugins/superartes-projects/.claude-plugin/plugin.json` made claude.ai refuse to sync the core plugin, whose source `./` contains it.
 - `plugins/superartes-projects/skills/coordinating-epic-delivery/` with `SKILL.md`, `brief-template.md`, `report-template.md`, `shaping-brief.md` and `housekeeping-brief.md`, plus `hooks/` with the SessionStart hook.
 - A second entry in `.claude-plugin/marketplace.json` with `"source": "./plugins/superartes-projects"`. The core entry stays first, so the Codex validator (which checks `plugins[0]`) is unaffected.
 - The core plugin's `source` is `./`, but Claude Code discovers its skills only in the root `skills/`, so the new skill is not picked up by the core plugin.

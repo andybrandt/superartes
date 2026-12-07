@@ -22,12 +22,15 @@ check() {
 json() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2], {"d": d}))' "$@"; }
 
 # --- Manifest and marketplace ---
-check "plugin.json parses" json "$PLUGIN/.claude-plugin/plugin.json" "d['name']"
-check "plugin is named superartes-projects" test "$(json "$PLUGIN/.claude-plugin/plugin.json" "d['name']")" = "superartes-projects"
+# The plugin has no plugin.json of its own: the marketplace entry is its manifest.
+# claude.ai refuses to sync the core plugin (source "./") when any nested
+# .claude-plugin/plugin.json exists under the repository.
+check "no nested plugin.json under the repository" test -z "$(find "$ROOT_DIR" -path "$ROOT_DIR/.git" -prune -o -path "$ROOT_DIR/node_modules" -prune -o -path '*/.claude-plugin/plugin.json' -print | grep -vx "$ROOT_DIR/.claude-plugin/plugin.json")"
 check "core plugin stays first in the marketplace" test "$(json "$MARKET" "d['plugins'][0]['name']")" = "superartes"
 check "marketplace lists superartes-projects second" test "$(json "$MARKET" "d['plugins'][1]['name']")" = "superartes-projects"
 check "marketplace source points at the plugin" test "$(json "$MARKET" "d['plugins'][1]['source']")" = "./plugins/superartes-projects"
-check "marketplace version matches plugin.json" test "$(json "$MARKET" "d['plugins'][1]['version']")" = "$(json "$PLUGIN/.claude-plugin/plugin.json" "d['version']")"
+check "marketplace entry has a version" json "$MARKET" "d['plugins'][1]['version']"
+check "marketplace entry has a description" json "$MARKET" "d['plugins'][1]['description']"
 check "hooks.json parses" json "$PLUGIN/hooks/hooks.json" "d['hooks']['SessionStart'][0]['hooks'][0]['command']"
 check "hook script is executable" test -x "$PLUGIN/hooks/session-start"
 

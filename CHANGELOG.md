@@ -1,5 +1,11 @@
 # Changelog
 
+## superartes-projects [0.1.1] - 2026-12-07
+
+### Fixed
+
+- **Core Superartes failed to sync on claude.ai** ("plugin.json must be at .claude-plugin/plugin.json at the plugin root ... found nested") because 0.1.0 shipped `plugins/superartes-projects/.claude-plugin/plugin.json` inside the core plugin's tree. The nested manifest is removed; the marketplace entry is now the projects plugin's manifest, and a static check forbids nested manifests.
+
 ## superartes-projects [0.1.0] - 2026-12-06
 
 ### Added
