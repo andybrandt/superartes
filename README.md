@@ -131,6 +131,37 @@ The agent walks through a sequence of skills, each triggering automatically at i
 
 **The agent checks for relevant skills before any task.** Mandatory workflows, not suggestions. It's not uncommon for the agent to work autonomously for a couple of hours at a time without deviating from the plan you put together.
 
+## Superartes Projects (Claude Code projects)
+
+[Claude Code projects](https://code.claude.com/docs/en/claude-projects.md) give you one project conversation, run by a **coordinator**, that starts and tracks parallel cloud **threads**. Projects exist at claude.ai/code, in the desktop app and in the mobile app, not in the terminal CLI.
+
+`superartes-projects` is a small second plugin in this marketplace for that setting. It makes the coordinator act as Delivery Manager and Product Owner for an epic: it shapes and sequences the backlog with you, starts one thread per PBI, and marks a PBI done only after finding your own acceptance in that thread. Each thread runs the ordinary Superartes cycle. Core Superartes is unchanged, and the CLI never sees this plugin.
+
+### Installation
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), add the `andybrandt/superartes` marketplace, and enable both **superartes** and **superartes-projects**. Plugins added there load in your cloud sessions, which include project threads and the coordinator.
+2. If your project's **Project settings** has a **Plugins** section, check that both plugins are enabled for the project. Changes reach new threads, not running ones.
+3. Add this line to **Project settings > Memory > Project instructions**:
+
+   ```
+   For epic work in this project, the coordinator loads superartes-projects:coordinating-epic-delivery.
+   ```
+
+4. Make sure the tracker holding your epics (Asana, for example) is connected at [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
+
+### Usage
+
+Start in the project conversation, for example: *"Let's deliver this epic: <Asana link>"* or *"Here is an epic goal; help me break it into PBIs: <link>"*.
+
+- **Shaping.** For an epic that is only a goal, or one needing research or many questions, the coordinator starts a **shaping thread** where you decompose it into PBIs and agree an order. Small gaps it settles with you in the project conversation. Nothing changes in the tracker until you accept it.
+- **Plan record.** The coordinator posts a "Delivery Manager plan" comment on the epic (conventions and the approved order) and keeps a dispatch log in project memory, so a restarted coordinator can resume.
+- **Delivery.** One thread per PBI, one at a time unless you agree to run independent PBIs in parallel. Each thread gets a brief with the PBI link, context, branch base and scope guard, and works with you through brainstorming, spec, plan, execution and finishing.
+- **Acceptance.** A PBI is done only when you accept it in its thread. The thread then posts an "Executor report" on the PBI and replies with it; the coordinator checks your acceptance, marks the PBI done and proposes any re-plan.
+- **Fresh thread on request.** If a PBI thread gets long, ask for its work to continue in a new thread. The coordinator does it at the next spec or plan you accept.
+- **Close-out.** When every PBI is done or dropped, the coordinator checks the result against the epic goal, posts a summary if you approve, and closes the epic.
+
+If the coordinator's tracker tools fail, or the project gains other members, it sends tracker chores to a housekeeping thread. For research beyond quick web lookups it starts a read-only research thread.
+
 ## What's Inside
 
 ### Skills Library
@@ -156,6 +187,7 @@ The agent walks through a sequence of skills, each triggering automatically at i
 - **external-review** - Independent external document review of specs and plans: Claude Code hosts invoke [Codex CLI](https://developers.openai.com/codex/); Codex hosts invoke Claude Code with `claude -p`. Falls back to a same-model subagent only with your consent, labelled degraded
 - **external-code-review** - Independent external review of *code changes*: Claude Code hosts invoke [Codex CLI](https://developers.openai.com/codex/)'s `codex exec review`; Codex hosts invoke Claude Code headlessly with `claude -p`
 - **commit-message** - Consistent commit message formatting
+- **coordinating-epic-delivery** (plugin `superartes-projects`) - The Claude Code project coordinator as Delivery Manager for an epic: shaping, sequencing, one thread per PBI, acceptance gate. See [Superartes Projects](#superartes-projects-claude-code-projects)
 
 **Meta**
 - **writing-skills** - Create new skills following best practices (includes testing methodology)

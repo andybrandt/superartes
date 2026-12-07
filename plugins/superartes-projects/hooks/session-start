@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# SessionStart hook for superartes-projects.
+# Points a Claude Code project coordinator at coordinating-epic-delivery and
+# stays silent everywhere else. The signal is undocumented (checked 2026-12-06):
+# coordinator and threads share the same projects environment variables, but a
+# thread has its repository cloned under its working directory and the
+# coordinator has none. If that changes, the hook goes quiet; the note itself is
+# conditional on a tool the model can see, so a misfire is ignored.
+set -uo pipefail
+
+[ "${CLAUDE_CODE_PROJECTS_SESSION:-}" = "1" ] || exit 0
+
+dir="${CLAUDE_PROJECT_DIR:-$PWD}"
+if git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
+    exit 0
+fi
+if [ -n "$(find "$dir" -maxdepth 3 -name .git -print -quit 2>/dev/null)" ]; then
+    exit 0
+fi
+
+note="If you can start new project threads, you are this project's coordinator. For epic work (shaping, decomposing, sequencing or delivering an epic), load the superartes-projects:coordinating-epic-delivery skill. Brainstorming, specs, plans and code belong to threads, not to you. If you cannot start threads, ignore this note."
+
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$note"
+exit 0
