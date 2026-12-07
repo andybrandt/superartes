@@ -75,7 +75,7 @@ Version must be updated in all of these files when bumping (the Codex plugin val
 - `.codex-plugin/plugin.json` — `version` field
 - `CLAUDE.md` — version reference in Project Overview paragraph
 
-The `superartes-projects` plugin is versioned separately, in `.claude-plugin/marketplace.json` `plugins[1].version` only. Its marketplace entry is its manifest: never add a `.claude-plugin/plugin.json` under `plugins/`, because claude.ai then refuses to sync the core plugin (its source `./` contains the nested manifest). `tests/superartes-projects/static-checks.sh` checks this. Core version bumps do not touch it.
+The `superartes-projects` plugin is versioned separately, in `.claude-plugin/marketplace.json` `plugins[1].version` only. Its marketplace entry is its manifest (`"strict": false`, which claude.ai requires for an inline manifest): never add a `.claude-plugin/plugin.json` under `plugins/`, because claude.ai then refuses to sync the core plugin (its source `./` contains the nested manifest). `tests/superartes-projects/static-checks.sh` checks this. Core version bumps do not touch it.
 
 ## Development Guidelines
 

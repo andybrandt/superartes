@@ -29,6 +29,7 @@ check "no nested plugin.json under the repository" test -z "$(find "$ROOT_DIR" -
 check "core plugin stays first in the marketplace" test "$(json "$MARKET" "d['plugins'][0]['name']")" = "superartes"
 check "marketplace lists superartes-projects second" test "$(json "$MARKET" "d['plugins'][1]['name']")" = "superartes-projects"
 check "marketplace source points at the plugin" test "$(json "$MARKET" "d['plugins'][1]['source']")" = "./plugins/superartes-projects"
+check "marketplace entry is its inline manifest (strict false)" test "$(json "$MARKET" "d['plugins'][1].get('strict')")" = "False"
 check "marketplace entry has a version" json "$MARKET" "d['plugins'][1]['version']"
 check "marketplace entry has a description" json "$MARKET" "d['plugins'][1]['description']"
 check "hooks.json parses" json "$PLUGIN/hooks/hooks.json" "d['hooks']['SessionStart'][0]['hooks'][0]['command']"

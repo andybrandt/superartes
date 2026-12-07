@@ -1,5 +1,11 @@
 # Changelog
 
+## superartes-projects [0.1.2] - 2026-12-07
+
+### Fixed
+
+- **superartes-projects was skipped by claude.ai sync** ("requires .claude-plugin/plugin.json ... set strict: false in marketplace.json to use inline manifest"). Its marketplace entry now sets `"strict": false`, so claude.ai accepts the entry as the plugin's manifest.
+
 ## superartes-projects [0.1.1] - 2026-12-07
 
 ### Fixed
