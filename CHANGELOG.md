@@ -24,6 +24,34 @@
 
 - **New plugin `superartes-projects`** for Claude Code projects, listed as a second entry in this marketplace. Its skill `coordinating-epic-delivery` makes the project coordinator act as Delivery Manager for an epic: shaping (in a shaping thread for decomposition), sequencing, one thread per PBI from a brief, an acceptance gate that reads your own acceptance in the thread, re-planning and close-out. A SessionStart hook in this plugin only points the coordinator at the skill and stays silent in threads and outside projects. Core Superartes is unchanged.
 
+## [1.5.5] - 2026-11-19
+
+### Changed
+
+- **Code reviewers back every finding with a concrete case:** the `requesting-code-review` reviewer template now requires "this input or situation leads to this wrong result" for each issue ("No case, no issue"), asks the reviewer to re-read the lines before reporting (the caller exists, the code really is unused across the whole repository, configuration and string references included), and forbids vague advice, personal style preferences and layers the problem does not need. The `subagent-driven-development` spec reviewer likewise needs a concrete case per issue.
+- **Reviews use a numbered, plain-language format:** issues are numbered consecutively across Critical, Important and Minor, so the user can answer "fix 2 and 5". Each issue says what the code does, the problem, the fix and what happens if it is skipped. The reviewer's final message must be the whole review, not a summary of it.
+- **Reviews judge scale against the stated load:** the reviewer reads the README, judges scalability against the load it finds there or in the deployment configuration (check-then-write races, repeated work, ever-growing lists, a query per item), and reports the **Assumed load** and its source, plus what it did **Not check**.
+
+## [1.5.4] - 2026-11-19
+
+### Changed
+
+- **Commit attribution names the model that made the changes:** the `commit-message` skill's `Model:` line now records the model that did the work, not the one composing the message, since the skill may run on a different model. Several models are listed comma-separated.
+
+## [1.5.3] - 2026-11-19
+
+### Changed
+
+- **Brainstorming weighs DRY and fitting design patterns (fixes #3):** a new key principle applies a well-known design pattern when one fits, within YAGNI, and YAGNI now also removes overengineering. The fallback spec reviewer checks for designs that rebuild what already exists or miss a fitting pattern.
+
+## [1.5.2] - 2026-11-19
+
+### Changed
+
+- **Plans are verified by reading, not by running them:** `writing-plans` forbids applying a plan's edits, running its tests or writing its code to "prove" the plan, which implemented the work twice. Cheap reading checks remain allowed, and a short throwaway spike is allowed for a genuine design unknown, with the user told.
+- **Plans state a confidence level:** the plan is presented with a 0–100% confidence assessment based on reading alone, explained when it is below 90%.
+- **New plugin icon (fixes #6):** a vector mosaic icon replaces the old one; Codex uses `assets/icon.svg` for the composer and `assets/icon.png` as its logo.
+
 ## [1.5.1] - 2026-10-16
 
 ### Changed
@@ -157,7 +185,7 @@
 
 - **Problem firing Gemini reviews from Codex**: Added instructions for Codex to run review script outside its sandbox always.
 
-## [1.1.3] - 2026-04-18o
+## [1.1.3] - 2026-04-18
 
 ### Fixed
 
