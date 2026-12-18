@@ -7,7 +7,7 @@ description: "You MUST use this before any creative work - creating features, bu
 
 Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
 
-Start by understanding the current project context (to this end look also at past plans), then ask questions one at a time to have a complete understanding of the idea or help the user refine it. Once you understand what you're building, present the design and get user approval.
+Start by understanding the current project context (to this end look also at past plans and other relevant documentation), then ask questions one at a time to have a complete understanding of the idea or help the user refine it. Once you understand what you're building, present the design and get user approval.
 
 <HARD-GATE>
 Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
@@ -25,7 +25,7 @@ You MUST create a task for each of these items and complete them in order:
 
 1. **Explore project context** — check files, docs, recent plans, recent commits
 2. **Visual design tooling** — if the work involves UI/UX, check for Stitch MCP or Visual Companion (see Visual Design Tooling section below)
-3. **Ask clarifying questions** — one at a time, understand intent/purpose/constraints/success criteria
+3. **Ask clarifying questions** — one at a time, understand intent/purpose/constraints/success criteria, do it until no open decision blocks the design and nothing is silently assumed
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
 6. **Write design doc** — save to `docs/specs/YYYY-MM-DD-<topic>-design.md` and commit it
@@ -45,6 +45,7 @@ digraph brainstorming {
     "Visual questions ahead?" [shape=diamond];
     "Offer Visual Companion\n(own message, no other content)" [shape=box];
     "Ask clarifying questions" [shape=box];
+    "Open decision or silent\nassumption left?" [shape=diamond];
     "Propose 2-3 approaches" [shape=box];
     "Present design sections" [shape=box];
     "User approves design?" [shape=diamond];
@@ -63,7 +64,9 @@ digraph brainstorming {
     "Visual questions ahead?" -> "Offer Visual Companion\n(own message, no other content)" [label="yes"];
     "Visual questions ahead?" -> "Ask clarifying questions" [label="no"];
     "Offer Visual Companion\n(own message, no other content)" -> "Ask clarifying questions";
-    "Ask clarifying questions" -> "Propose 2-3 approaches";
+    "Ask clarifying questions" -> "Open decision or silent\nassumption left?";
+    "Open decision or silent\nassumption left?" -> "Ask clarifying questions" [label="yes"];
+    "Open decision or silent\nassumption left?" -> "Propose 2-3 approaches" [label="no"];
     "Propose 2-3 approaches" -> "Present design sections";
     "Present design sections" -> "User approves design?";
     "User approves design?" -> "Present design sections" [label="no, revise"];
@@ -86,6 +89,8 @@ digraph brainstorming {
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
 - If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle (incremental, iterative approach).
 - For appropriately-scoped projects, ask questions one at a time to refine the idea
+- If the user's answers change the shape of the project - go with it, user might be refining an idea with you; if it has grown beyond a single spec, flag it and decompose as above
+- If before asking the next question you need to get further facts from the code or documentation (local or remote) - do it
 - Prefer multiple choice questions when possible, but open-ended is fine too
 - Only one question per message - if a topic needs more exploration, break it into multiple questions
 - Focus on understanding: purpose, constraints, success criteria
