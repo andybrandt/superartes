@@ -74,8 +74,11 @@ Version must be updated in all of these files when bumping (the Codex plugin val
 - `.cursor-plugin/plugin.json` — `version` field
 - `.codex-plugin/plugin.json` — `version` field
 - `CLAUDE.md` — version reference in Project Overview paragraph
+- `CHANGELOG.md` — a new `## [X.Y.Z] - YYYY-MM-DD` entry at the top, describing what changed for users (shipped skills and manifests, not plans or specs)
 
-The `superartes-projects` plugin is versioned separately, in `.claude-plugin/marketplace.json` `plugins[1].version` only. Its marketplace entry is its manifest (`"strict": false`, which claude.ai requires for an inline manifest): never add a `.claude-plugin/plugin.json` under `plugins/`, because claude.ai then refuses to sync the core plugin (its source `./` contains the nested manifest). `tests/superartes-projects/static-checks.sh` checks this. Core version bumps do not touch it.
+Then tag the version commit `vX.Y.Z` and push both the commit and the tag.
+
+The `superartes-projects` plugin is versioned separately, in `.claude-plugin/marketplace.json` `plugins[1].version` only. Its marketplace entry is its manifest (`"strict": false`, which claude.ai requires for an inline manifest): never add a `.claude-plugin/plugin.json` under `plugins/`, because claude.ai then refuses to sync the core plugin (its source `./` contains the nested manifest). `tests/superartes-projects/static-checks.sh` checks this. Core version bumps do not touch it. Its releases also get a `CHANGELOG.md` entry, headed `## superartes-projects [X.Y.Z] - YYYY-MM-DD`.
 
 ## Development Guidelines
 
