@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.6] - 2026-12-18
+
+### Changed
+
+- **Brainstorming asks until nothing is left to assume:** clarifying questions continue until no open decision blocks the design and nothing is silently assumed, and the flowchart now loops back to questions until then. The agent follows the user when an answer reshapes the idea (flagging it for decomposition if it has grown beyond a single spec), and looks facts up in code or documentation instead of asking the user. Questions are still asked one at a time; batched "grilling" rounds were considered and deliberately not adopted.
+
 ## superartes-projects [0.1.2] - 2026-12-07
 
 ### Fixed
